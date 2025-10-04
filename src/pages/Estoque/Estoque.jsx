@@ -5,125 +5,105 @@ import "./Estoque.css";
 export default function Estoque() {
   const [produtos, setProdutos] = useState([
     { id: 1, nome: "Chave de Boca", quantidade: 10 },
-    { id: 2, nome: "Martelo", quantidade: 15 },
-    { id: 3, nome: "Furadeira", quantidade: 5 },
+    { id: 2, nome: "Martelo", quantidade: 5 },
   ]);
 
+  const [produtoNome, setProdutoNome] = useState("");
+  const [tipoMovimentacao, setTipoMovimentacao] = useState("entrada");
+  const [quantidade, setQuantidade] = useState(0);
   const [historico, setHistorico] = useState([]);
 
-  const [form, setForm] = useState({
-    produtoId: "",
-    tipo: "entrada",
-    quantidade: 1,
-  });
-
-  // Atualiza formulário
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setForm({ ...form, [name]: value });
-  };
-
-  // Adicionar/retirar produtos
-  const registrarMovimentacao = (e) => {
-    e.preventDefault();
-    if (!form.produtoId || form.quantidade <= 0) return;
-
-    const produtoIndex = produtos.findIndex(
-      (p) => p.id === parseInt(form.produtoId)
-    );
-    if (produtoIndex === -1) return;
-
-    const novaQuantidade =
-      form.tipo === "entrada"
-        ? produtos[produtoIndex].quantidade + parseInt(form.quantidade)
-        : produtos[produtoIndex].quantidade - parseInt(form.quantidade);
-
-    if (novaQuantidade < 0) {
-      alert("Quantidade insuficiente no estoque!");
+  // Função para registrar movimentação
+  const registrarMovimentacao = () => {
+    if (!produtoNome || !tipoMovimentacao || quantidade <= 0) {
+      alert("Preencha todos os campos corretamente.");
       return;
     }
 
-    const novoProdutos = [...produtos];
-    novoProdutos[produtoIndex].quantidade = novaQuantidade;
-    setProdutos(novoProdutos);
+    const produtoExistente = produtos.find(p => p.nome.toLowerCase() === produtoNome.toLowerCase());
+
+    if (tipoMovimentacao === "entrada") {
+      if (produtoExistente) {
+        setProdutos(
+          produtos.map(p =>
+            p.id === produtoExistente.id ? { ...p, quantidade: p.quantidade + quantidade } : p
+          )
+        );
+      } else {
+        setProdutos([...produtos, { id: Date.now(), nome: produtoNome, quantidade }]);
+      }
+    } else if (tipoMovimentacao === "saida") {
+      if (produtoExistente) {
+        if (produtoExistente.quantidade < quantidade) {
+          alert("Quantidade insuficiente no estoque.");
+          return;
+        }
+        setProdutos(
+          produtos.map(p =>
+            p.id === produtoExistente.id ? { ...p, quantidade: p.quantidade - quantidade } : p
+          )
+        );
+      } else {
+        alert("Produto não encontrado no estoque.");
+        return;
+      }
+    }
 
     // Adiciona ao histórico
-    const agora = new Date();
-    setHistorico([
-      {
-        id: historico.length + 1,
-        produto: novoProdutos[produtoIndex].nome,
-        tipo: form.tipo,
-        quantidade: form.quantidade,
-        data: agora.toLocaleDateString(),
-        hora: agora.toLocaleTimeString(),
-      },
-      ...historico,
-    ]);
+    const dataHora = new Date().toLocaleString();
+    setHistorico([...historico, { produto: produtoNome, tipo: tipoMovimentacao, quantidade, dataHora }]);
 
-    // Reset formulário
-    setForm({ produtoId: "", tipo: "entrada", quantidade: 1 });
+    // Limpa os inputs
+    setProdutoNome("");
+    setQuantidade(0);
   };
 
   return (
     <div className="estoque-container">
-      <h2>Estoque de Produtos</h2>
+      <h2>Estoque</h2>
 
       {/* Lista de produtos */}
       <div className="produtos-lista">
-        {produtos.map((p) => (
+        <h3>Produtos no Estoque</h3>
+        {produtos.map(p => (
           <div key={p.id} className="produto-card">
-            <h3>{p.nome}</h3>
-            <p>Quantidade: {p.quantidade}</p>
+            <span>{p.nome}</span>
+            <span>Quantidade: {p.quantidade}</span>
           </div>
         ))}
       </div>
 
-      {/* Formulário de entrada/saída */}
-      <div className="form-estoque">
+      {/* Registrar movimentação */}
+      <div className="registro-movimentacao">
         <h3>Registrar Movimentação</h3>
-        <form onSubmit={registrarMovimentacao}>
-          <select
-            name="produtoId"
-            value={form.produtoId}
-            onChange={handleChange}
-          >
-            <option value="">Selecione um produto</option>
-            {produtos.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.nome}
-              </option>
-            ))}
-          </select>
-
-          <select name="tipo" value={form.tipo} onChange={handleChange}>
-            <option value="entrada">Entrada</option>
-            <option value="saida">Saída</option>
-          </select>
-
-          <input
-            type="number"
-            name="quantidade"
-            value={form.quantidade}
-            onChange={handleChange}
-            min="1"
-          />
-
-          <button type="submit">Registrar</button>
-        </form>
+        <input
+          type="text"
+          placeholder="Nome do produto"
+          value={produtoNome}
+          onChange={e => setProdutoNome(e.target.value)}
+        />
+        <select value={tipoMovimentacao} onChange={e => setTipoMovimentacao(e.target.value)}>
+          <option value="entrada">Entrada</option>
+          <option value="saida">Saída</option>
+        </select>
+        <input
+          type="number"
+          placeholder="Quantidade"
+          value={quantidade}
+          onChange={e => setQuantidade(Number(e.target.value))}
+        />
+        <button onClick={registrarMovimentacao}>Registrar</button>
       </div>
 
       {/* Histórico */}
       <div className="historico">
         <h3>Histórico de Movimentações</h3>
-        <ul>
-          {historico.map((h) => (
-            <li key={h.id}>
-              [{h.data} {h.hora}] {h.tipo.toUpperCase()} - {h.produto} (Qtd:{" "}
-              {h.quantidade})
-            </li>
-          ))}
-        </ul>
+        {historico.map((h, index) => (
+          <div key={index} className="historico-item">
+            <span>{h.dataHora}:</span>
+            <span>{h.tipo.toUpperCase()} - {h.produto} ({h.quantidade})</span>
+          </div>
+        ))}
       </div>
     </div>
   );
