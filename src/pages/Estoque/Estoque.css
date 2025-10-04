@@ -1,0 +1,112 @@
+/* src/pages/Estoque/Estoque.css */
+
+.estoque-container {
+  min-height: 100vh;
+  padding: 2rem;
+  background-color: #f8fafc;
+  font-family: Inter, sans-serif;
+}
+
+h2 {
+  text-align: center;
+  color: #0f172a;
+  margin-bottom: 2rem;
+}
+
+/* Lista de produtos */
+.produtos-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: center;
+  margin-bottom: 2rem;
+}
+
+.produto-card {
+  background-color: #fff;
+  border-radius: 12px;
+  padding: 1rem;
+  width: 180px;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.produto-card h3 {
+  margin-bottom: 0.5rem;
+  color: #1e3a8a;
+}
+
+.produto-card p {
+  color: #475569;
+}
+
+/* Formulário */
+.form-estoque {
+  background-color: #fff;
+  padding: 1.5rem;
+  border-radius: 12px;
+  max-width: 500px;
+  margin: 0 auto 2rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.form-estoque h3 {
+  text-align: center;
+  margin-bottom: 1rem;
+  color: #0f172a;
+}
+
+.form-estoque form {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.form-estoque select,
+.form-estoque input {
+  padding: 0.5rem;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  font-size: 1rem;
+}
+
+.form-estoque button {
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  border: none;
+  background-color: #2563eb;
+  color: #fff;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.form-estoque button:hover {
+  background-color: #1d4ed8;
+}
+
+/* Histórico */
+.historico {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.historico h3 {
+  text-align: center;
+  margin-bottom: 1rem;
+  color: #0f172a;
+}
+
+.historico ul {
+  list-style: none;
+  padding: 0;
+}
+
+.historico li {
+  background-color: #f1f5f9;
+  margin-bottom: 0.5rem;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  color: #334155;
+  font-size: 0.95rem;
+}
